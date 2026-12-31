@@ -3,7 +3,7 @@ load_dotenv(find_dotenv())
 
 from fastapi import FastAPI, UploadFile, File, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
 from pydantic import BaseModel
 import os, base64, json, asyncio
 from pathlib import Path
@@ -334,3 +334,27 @@ async def diarize(
         "detected_language": result["language"],
         "speaker_count":     len(set(seg["speaker"] for seg in diarized)),
     }
+
+
+FRONTEND_DIR = Path(__file__).parent / "frontend"
+SPA_ROUTES = {"", "live", "conversation", "file", "sentiment", "study", "study/agent", "history"}
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+async def serve_frontend(full_path: str):
+    """Serve frontend files and support client-side routes on the same origin."""
+    normalized = full_path.removeprefix("frontend/")
+
+    if normalized in SPA_ROUTES:
+        return FileResponse(FRONTEND_DIR / "index.html")
+
+    requested = (FRONTEND_DIR / normalized).resolve()
+    try:
+        requested.relative_to(FRONTEND_DIR.resolve())
+    except ValueError:
+        raise HTTPException(404, "Not found")
+
+    if requested.is_file():
+        return FileResponse(requested)
+
+    raise HTTPException(404, "Not found")
