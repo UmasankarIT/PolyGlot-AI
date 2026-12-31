@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>PolyglotAI — Real-Time Speech Translator</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23264d39'/%3E%3Cstop offset='55%25' stop-color='%233e7a5a'/%3E%3Cstop offset='100%25' stop-color='%236fa384'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230e1210'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='url(%23g)'/%3E%3Cpath d='M32 14a7 7 0 0 1 7 7v12a7 7 0 0 1-14 0V21a7 7 0 0 1 7-7z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M45 31a13 13 0 0 1-26 0' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='32' y1='44' x2='32' y2='51' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='24' y1='51' x2='40' y2='51' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <script>
     (function() {
@@ -391,7 +391,6 @@
     </div>
 
     <nav class="sidebar-nav">
-      <div class="nav-section-label">TRANSLATE</div>
       <button type="button" class="nav-item active" id="nav-live" onclick="switchTab('live')">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3"/><path d="M20.49 9A9 9 0 0 1 21 12a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 .51-3"/></svg></span>
         <span class="nav-label">Live Translate</span>
@@ -408,19 +407,16 @@
         <span class="nav-label">File Upload</span>
       </button>
 
-      <div class="nav-section-label" style="margin-top:8px">ANALYZE</div>
       <button type="button" class="nav-item" id="nav-sentiment" onclick="switchTab('sentiment')">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="9" r="1.2"/></svg></span>
         <span class="nav-label">Sentiment AI</span>
       </button>
 
-
-      <div class="nav-section-label" style="margin-top:8px">STUDY</div>
       <button type="button" class="nav-item" id="nav-study" onclick="switchTab('study')">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg></span>
         <span class="nav-label">Study Assistant</span>
       </button>
-      <div class="nav-section-label" style="margin-top:8px">ACCOUNT</div>
+
       <button type="button" class="nav-item" id="nav-history" onclick="switchTab('history')">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></span>
         <span class="nav-label">History</span>
@@ -565,7 +561,7 @@
     <!-- ══════════ CONVERSATION PAGE ══════════ -->
     <div class="page" id="page-conversation">
       <div class="page-header">
-        <div class="page-title"><span class="label-dot" style="background:#7f77dd"></span>Conversation Mode</div>
+        <div class="page-title"><span class="label-dot" style="background:var(--purple)"></span>Conversation Mode</div>
         <span class="rec-badge" id="convBadge">Idle</span>
       </div>
 
@@ -815,7 +811,7 @@
     <!-- ══════════ STUDY ASSISTANT PAGE ══════════ -->
     <div class="page" id="page-study">
       <div class="page-header">
-        <div class="page-title"><span class="label-dot" style="background:#a78bfa"></span>Study Assistant</div>
+        <div class="page-title"><span class="label-dot" style="background:var(--purple)"></span>Study Assistant</div>
         <div style="display:flex;align-items:center;gap:10px">
           <span class="detected-lang" id="studyFilenameLabel"></span>
           <span class="rec-badge" id="studyBadge">Idle</span>
@@ -904,7 +900,7 @@
     <div class="page" id="page-study-agent">
       <div class="page-header" style="justify-content:space-between">
         <div style="display:flex;align-items:center;gap:12px">
-          <div class="page-title"><span class="label-dot" style="background:#a78bfa"></span>Study AI Agent</div>
+          <div class="page-title"><span class="label-dot" style="background:var(--purple)"></span>Study AI Agent</div>
           <button type="button" class="btn-ghost" onclick="switchTab('study')" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             Documents
@@ -941,7 +937,7 @@
       <div style="flex:1;display:flex;flex-direction:column;min-height:0;padding:16px 24px;max-width:1100px;width:100%;margin:0 auto;box-sizing:border-box">
         
         <!-- Active Context Banner -->
-        <div id="agentActiveBanner" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.25);border-radius:10px;margin-bottom:12px">
+        <div id="agentActiveBanner" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(62,122,90,0.09);border:1px solid rgba(62,122,90,0.28);border-radius:10px;margin-bottom:12px">
           <div style="display:flex;align-items:center;gap:10px">
             <span style="font-size:18px">📄</span>
             <div>
@@ -950,7 +946,7 @@
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px">
-            <span class="nav-badge" style="background:rgba(29,158,117,0.15);color:var(--green2);border:1px solid rgba(29,158,117,0.3);font-size:11px;padding:2px 8px;border-radius:12px" id="agentRagStatus">Grounded RAG Ready</span>
+            <span class="nav-badge" style="background:rgba(62,122,90,0.15);color:var(--green2);border:1px solid rgba(62,122,90,0.3);font-size:11px;padding:2px 8px;border-radius:12px" id="agentRagStatus">Grounded RAG Ready</span>
           </div>
         </div>
 

@@ -1,7 +1,8 @@
-// API base URL — auto-detects local vs production
+// API base URL — local frontend uses the separate Uvicorn server.
+// Production uses the same Render origin for the frontend and API.
 const API = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
   ? "http://127.0.0.1:8000"
-  : "https://polyglot-ai-backed.onrender.com";
+  : window.location.origin;
 
 const RTL_LANGS = new Set(["Arabic", "Hebrew", "Urdu"]);
 
@@ -937,7 +938,7 @@ async function renderHistory() {
         <span class="history-lang">${escapeHtml(s.lang)}</span>
         <span class="history-date">${escapeHtml(s.date)}</span>
         ${s.duration ? `<span class="history-dur">${Math.floor(s.duration/60)}m ${s.duration%60}s</span>` : ""}
-        <span class="history-lang" style="${s.source==='file'|| s.source==='study'|| s.source==='sentiment'?'background:rgba(29,158,117,0.12);color:var(--green2)':'background:rgba(226,75,74,0.1);color:var(--red)'}">
+        <span class="history-lang" style="${s.source==='file'|| s.source==='study'|| s.source==='sentiment'?'background:rgba(62,122,90,0.12);color:var(--green2)':'background:rgba(226,75,74,0.1);color:var(--red)'}">
           ${
             s.source === "file" ? "📁 file" :
             s.source === "study" ? "📚 study" :
@@ -1606,12 +1607,12 @@ function downloadPDFPrint(results, title) {
   if (!win) { toast("Popup blocked — allow popups to save the PDF", "error"); return; }
   win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>PolyglotAI Report</title>
 <style>
-  body { font-family: 'Segoe UI', 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif; margin: 40px; color: #1a1a2e; }
-  header { background: #7f77dd; color: #fff; padding: 14px 20px; border-radius: 8px; margin-bottom: 24px; }
+  body { font-family: 'Segoe UI', 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif; margin: 40px; color: #18211c; }
+  header { background: #2f6147; color: #fff; padding: 14px 20px; border-radius: 8px; margin-bottom: 24px; }
   header h1 { margin: 0; font-size: 20px; }
   header div { font-size: 11px; opacity: .85; margin-top: 2px; }
   section { margin-bottom: 22px; page-break-inside: avoid; }
-  h2 { font-size: 13px; color: #7f77dd; border-bottom: 2px solid #7f77dd; padding-bottom: 4px; }
+  h2 { font-size: 13px; color: #2f6147; border-bottom: 2px solid #2f6147; padding-bottom: 4px; }
   p { font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
   footer { color: #999; font-size: 10px; text-align: center; margin-top: 30px; }
 </style></head><body>
@@ -2410,7 +2411,7 @@ function _syncAgentActiveDoc(name, wordCount, charCount) {
   const ragStatus = document.getElementById("agentRagStatus");
   if (ragStatus) {
     ragStatus.textContent = "Grounded Context Ready";
-    ragStatus.style.background = "rgba(29,158,117,0.15)";
+    ragStatus.style.background = "rgba(62,122,90,0.15)";
     ragStatus.style.color = "var(--green2)";
   }
 
