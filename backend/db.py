@@ -50,6 +50,31 @@ def _get_pool():
     return _POOL
 
 
+def _acquire_pg_conn():
+    """Get a live Postgres connection from the pool with autocommit enabled."""
+    pool = _get_pool()
+    conn = pool.getconn()
+    if conn.closed:
+        pool.putconn(conn, close=True)
+        conn = pool.getconn()
+    # Autocommit eliminates implicit BEGIN/COMMIT/ROLLBACK round-trips (~500ms
+    # saved per query on remote DBs) and prevents poisoned idle transactions.
+    if not conn.autocommit:
+        conn.autocommit = True
+    return conn
+
+
+def _release_pg_conn(conn, broken: bool = False):
+    """Return a Postgres connection to the pool (closing it if broken)."""
+    try:
+        _get_pool().putconn(conn, close=broken or bool(getattr(conn, "closed", 0)))
+    except Exception:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
 def is_postgres() -> bool:
     return IS_POSTGRES
 
@@ -74,18 +99,36 @@ class _Conn:
     """A connection that behaves like sqlite3's (has .execute) for both backends."""
     def __init__(self):
         self._pooled = False
+        self._broken = False
         if IS_POSTGRES:
             # Reuse warm connection from pool — no TCP+TLS handshake per request.
             # RealDictCursor → rows behave like dicts: row["col"] and dict(row) both work.
-            self._conn = _get_pool().getconn()
+            self._conn = _acquire_pg_conn()
             self._pooled = True
         else:
             self._conn = sqlite3.connect(str(DB_PATH))
             self._conn.row_factory = sqlite3.Row  # rows support row["col"] and dict(row)
 
+    def _reconnect_pg(self):
+        """Discard a stale/dropped Postgres connection and grab a fresh one."""
+        _release_pg_conn(self._conn, broken=True)
+        self._conn = _acquire_pg_conn()
+        self._broken = False
+
     def execute(self, sql: str, params=()):
         if IS_POSTGRES:
             sql = sql.replace("?", "%s")  # our SQL never contains a literal '?'
+            for attempt in range(2):
+                try:
+                    cur = self._conn.cursor()
+                    cur.execute(sql, params)
+                    return _Cursor(cur)
+                except (psycopg2.OperationalError, psycopg2.InterfaceError):
+                    self._broken = True
+                    if attempt == 0:
+                        self._reconnect_pg()
+                        continue
+                    raise
         cur = self._conn.cursor()
         cur.execute(sql, params)
         return _Cursor(cur)
@@ -93,23 +136,28 @@ class _Conn:
     def executescript(self, sql: str):
         if IS_POSTGRES:
             # psycopg2 can run several ';'-separated statements in one execute().
-            cur = self._conn.cursor()
-            cur.execute(sql)
+            for attempt in range(2):
+                try:
+                    cur = self._conn.cursor()
+                    cur.execute(sql)
+                    return
+                except (psycopg2.OperationalError, psycopg2.InterfaceError):
+                    self._broken = True
+                    if attempt == 0:
+                        self._reconnect_pg()
+                        continue
+                    raise
         else:
             self._conn.executescript(sql)
 
     def commit(self):
+        if IS_POSTGRES and getattr(self._conn, "autocommit", False):
+            return
         self._conn.commit()
 
     def close(self):
         if IS_POSTGRES and self._pooled:
-            try:
-                _get_pool().putconn(self._conn)
-            except Exception:
-                try:
-                    self._conn.close()
-                except Exception:
-                    pass
+            _release_pg_conn(self._conn, broken=self._broken)
         else:
             self._conn.close()
 
